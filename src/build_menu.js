@@ -25,7 +25,7 @@ export function buildMenuBase(indicator) {
         activate: false,
     });
     indicator.menuBoxLayout = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         style: 'spacing: 5px; padding: 10px;',
     });
     indicator.mainMenuContainer.add_child(indicator.menuBoxLayout);
@@ -48,7 +48,7 @@ export function buildHeader(indicator) {
     });
 
     const titleBox = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         y_align: Clutter.ActorAlign.CENTER,
         x_expand: true,
     });
@@ -208,7 +208,7 @@ export function buildDetailsSection(indicator) {
     });
 
     indicator.tournamentLogoLabelContainer = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         x_expand: true,
         style_class: 'tournament_logo_label',
         x_align: Clutter.ActorAlign.CENTER,
@@ -235,7 +235,7 @@ export function buildDetailsSection(indicator) {
     });
 
     indicator.team1ContainerDetail = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         x_expand: true,
         x_align: Clutter.ActorAlign.CENTER,
     });
@@ -280,7 +280,7 @@ export function buildDetailsSection(indicator) {
     });
 
     indicator.team2ContainerDetail = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         x_expand: true,
         x_align: Clutter.ActorAlign.CENTER,
     });
@@ -326,7 +326,7 @@ export function buildDetailsSection(indicator) {
     });
 
     indicator.mainPlayersContainer = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         style_class: 'main_players_container',
     });
 
@@ -342,13 +342,13 @@ export function buildDetailsSection(indicator) {
     });
 
     indicator.team1PlayersContainer = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         x_expand: true,
         x_align: Clutter.ActorAlign.START,
     });
 
     indicator.team2PlayersContainer = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         x_expand: true,
         x_align: Clutter.ActorAlign.END,
     });
@@ -409,7 +409,7 @@ export function buildDetailsSection(indicator) {
     });
 
     indicator.mapsContainer = new St.BoxLayout({
-        vertical: true,
+        orientation: Clutter.Orientation.VERTICAL,
         x_expand: true,
         style_class: 'maps_container',
     });

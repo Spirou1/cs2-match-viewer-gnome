@@ -18,6 +18,7 @@
 
 import GObject from 'gi://GObject';
 import St from 'gi://St';
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -38,9 +39,9 @@ const Indicator = GObject.registerClass(
             build_menu.buildPanelIndicator(this);
             build_menu.buildMenuBase(this);
 
-            this.mainPage = new St.BoxLayout({ vertical: true });
+            this.mainPage = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
             this.detailsPage = new St.BoxLayout({
-                vertical: true,
+                orientation: Clutter.Orientation.VERTICAL,
                 visible: false,
                 style: 'padding: 10px;',
             });
@@ -56,10 +57,10 @@ const Indicator = GObject.registerClass(
                 vscrollbar_policy: St.PolicyType.AUTOMATIC,
             });
 
-            const scrollContent = new St.BoxLayout({ vertical: true });
+            const scrollContent = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
 
-            this.liveCardsContainer = new St.BoxLayout({ vertical: true });
-            this.finishedCardsContainer = new St.BoxLayout({ vertical: true, visible: false });
+            this.liveCardsContainer = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
+            this.finishedCardsContainer = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, visible: false });
 
             scrollContent.add_child(this.liveCardsContainer);
             scrollContent.add_child(this.finishedCardsContainer);
