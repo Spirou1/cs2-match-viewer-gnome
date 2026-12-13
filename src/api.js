@@ -1,5 +1,8 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup';
+
+Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
 
 let _session = null;
 
@@ -7,6 +10,7 @@ export function getSession() {
     if (!_session) {
         _session = new Soup.Session({
             timeout: 10,
+            user_agent: 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
         });
     }
     return _session;
@@ -70,7 +74,7 @@ export async function fetchFinishedMatches(customDate = null) {
 export async function fetchMatchDetails(matchSlug = null) {
     if (!matchSlug) return null;
 
-    const url = `https://bo3.gg/api/v1/matches/${matchSlug}`;
+    const url = `https://api.bo3.gg/api/v1/matches/${matchSlug}?with=games`;
     const message = Soup.Message.new('GET', url);
     const session = getSession();
 
@@ -94,7 +98,7 @@ export async function fetchMatchDetails(matchSlug = null) {
 export async function fetchTeamDetails(teamName = null) {
     if (!teamName) return null;
 
-    const url = `https://bo3.gg/api/v1/teams/${teamName}`;
+    const url = `https://api.bo3.gg/api/v1/teams/${teamName}`;
     const message = Soup.Message.new('GET', url);
     const session = getSession();
 
@@ -114,4 +118,3 @@ export async function fetchTeamDetails(teamName = null) {
         return null;
     }
 }
-
