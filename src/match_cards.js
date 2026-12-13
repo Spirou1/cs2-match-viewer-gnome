@@ -250,13 +250,34 @@ export async function createMatchCard(indicator, match, matchesJson) {
         y_align: Clutter.ActorAlign.CENTER,
     });
 
+    const starsCount = Number(match.stars) || 0;
+    const starsRow = new St.BoxLayout({
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+    starsRow.add_child(new St.Label({
+        text: '★'.repeat(starsCount),
+        style_class: 'match_stars',
+        y_align: Clutter.ActorAlign.CENTER,
+    }));
+    starsRow.add_child(new St.Label({
+        text: '☆'.repeat(Math.max(0, 5 - starsCount)),
+        style_class: 'match_stars_empty',
+        y_align: Clutter.ActorAlign.CENTER,
+    }));
+
+    const formatStack = new St.BoxLayout({
+        orientation: Clutter.Orientation.VERTICAL,
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+    formatStack.add_child(formatLabel);
+    formatStack.add_child(starsRow);
+
     const formatContainer = new St.BoxLayout({
         x_expand: true,
         x_align: Clutter.ActorAlign.END,
         y_align: Clutter.ActorAlign.CENTER,
     });
-
-    formatContainer.add_child(formatLabel);
+    formatContainer.add_child(formatStack);
 
     const smallTournamentIcon = new St.Widget({
         style_class: 'small_tournament_icon',
@@ -563,7 +584,12 @@ export async function createMatchCard(indicator, match, matchesJson) {
                     indicator.matchDateDetail.text = '';
                 }
 
+                let stageText = matchDetailJson?.stage?.title || matchDetailJson?.round?.name || '';
+                if (tournamentName && stageText.startsWith(tournamentName))
+                    stageText = stageText.slice(tournamentName.length).trim();
+
                 indicator.tournamentNameDetail.text = tournamentName;
+                indicator.stageDetail.text = stageText;
                 indicator.team1NameDetail.text = team1name;
                 indicator.team2NameDetail.text = team2name;
                 indicator.team1FlagIconDetail.style = indicator.team1Flag ? `background-image: url("${indicator.team1Flag}");` : '';

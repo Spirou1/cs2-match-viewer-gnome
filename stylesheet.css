@@ -199,6 +199,22 @@
     margin-top: 4px;
 }
 
+.stage_detail {
+    font-size: 14px;
+    color: #ccc;
+    margin-top: 3px;
+}
+
+.match_stars {
+    font-size: 13px;
+    color: #d98518;
+}
+
+.match_stars_empty {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.18);
+}
+
 .maps_container {
     font-size: 18px;
     color: white;

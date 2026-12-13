@@ -224,6 +224,12 @@ export function buildDetailsSection(indicator) {
         style_class: 'tournament_name_detail',
     });
 
+    indicator.stageDetail = new St.Label({
+        text: '',
+        style_class: 'stage_detail',
+        x_align: Clutter.ActorAlign.CENTER,
+    });
+
     indicator.matchDateDetail = new St.Label({
         text: '',
         style_class: 'match_date_detail',
@@ -445,6 +451,7 @@ export function buildDetailsSection(indicator) {
 
     indicator.tournamentLogoLabelContainer.add_child(indicator.tournamentLogo);
     indicator.tournamentLogoLabelContainer.add_child(indicator.tournamentNameDetail);
+    indicator.tournamentLogoLabelContainer.add_child(indicator.stageDetail);
     indicator.tournamentLogoLabelContainer.add_child(indicator.matchDateDetail);
 
     indicator.detailsPage.add_child(indicator.backButtonLabelContainer);
