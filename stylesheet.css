@@ -216,6 +216,84 @@
     border-radius: 99px;
 }
 
+.map_row {
+    padding: 5px 12px;
+    border-radius: 8px;
+}
+
+.map_row:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.map_labels {
+    spacing: 10px;
+    width: 200px;
+}
+
+.map_index {
+    font-size: 14px;
+    color: #888;
+    width: 52px;
+}
+
+.map_dash {
+    font-size: 14px;
+    color: #555;
+}
+
+.map_name {
+    font-size: 14px;
+    color: #e0e0e0;
+    width: 96px;
+}
+
+.map_score_box {
+    spacing: 4px;
+}
+
+.map_team_logo {
+    width: 26px;
+    height: 26px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    margin: 0 4px;
+}
+
+.map_score {
+    font-size: 16px;
+    font-weight: bold;
+    width: 24px;
+    text-align: center;
+}
+
+.map_score_sep {
+    font-size: 14px;
+    color: #666;
+}
+
+.map_status {
+    font-size: 13px;
+    color: #888;
+}
+
+.map_status_live {
+    font-size: 13px;
+    font-weight: bold;
+    color: #d98518;
+}
+
+.map_right_slot {
+    spacing: 4px;
+    width: 200px;
+}
+
+.map_winner {
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
 .tabs_container {
     padding: 10px;
 }

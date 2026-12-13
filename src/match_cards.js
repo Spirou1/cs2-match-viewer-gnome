@@ -384,55 +384,163 @@ export async function createMatchCard(indicator, match, matchesJson) {
                 const maps = parseMatchMaps(match);
 
                 if (maps && maps.length > 0) {
-                    maps.forEach((game, index) => {
+                    maps.forEach(game => {
                         const mapName = game.map_name ? game.map_name.replace('de_', '').toUpperCase() : 'TBD';
-                        let scoreText = '';
-                        let statusText = '';
 
-                        if (game.status === 'current') {
-                            const r1 = match.team1_last_game_score ?? '-';
-                            const r2 = match.team2_last_game_score ?? '-';
-                            scoreText = ` (${r1} - ${r2})`;
-                            statusText = ' (Current)';
-                        } else if (game.status === 'finished') {
-                            const mapsScore = matchDetailJson?.maps_score;
-                            const winnerTeamId = String(matchDetailJson?.winner_team_id || '');
-                            const loserTeamId = String(matchDetailJson?.loser_team_id || '');
-
-                            if (Array.isArray(mapsScore) && index < mapsScore.length && winnerTeamId) {
-                                const isWinnerMap = mapsScore[index] === true;
-                                const winningTeamId = isWinnerMap ? winnerTeamId : loserTeamId;
-                                let winnerName;
-
-                                if (winningTeamId === String(match.team1)) {
-                                    winnerName = team1name;
-                                } else if (winningTeamId === String(match.team2)) {
-                                    winnerName = team2name;
-                                } else if (winningTeamId === detailTeam1Id) {
-                                    winnerName = matchDetailJson?.team1?.name || team1name;
-                                } else if (winningTeamId === detailTeam2Id) {
-                                    winnerName = matchDetailJson?.team2?.name || team2name;
-                                }
-
-                                if (winnerName) {
-                                    statusText = ` • Winner: ${winnerName}`;
-                                } else {
-                                    statusText = ' (Finished)';
-                                }
-                            } else {
-                                statusText = ' (Finished)';
-                            }
-                        } else if (game.status === 'upcoming') {
-                            statusText = ' (Upcoming)';
-                        }
-
-                        const mapLabel = new St.Label({
-                            text: `Map ${game.number}: ${mapName}${scoreText}${statusText}`,
-                            style_class: 'map_name_detail',
-                            x_align: Clutter.ActorAlign.CENTER,
+                        const mapLabels = new St.BoxLayout({
+                            style_class: 'map_labels',
+                            y_align: Clutter.ActorAlign.CENTER,
                         });
 
-                        indicator.mapsContainer.add_child(mapLabel);
+                        mapLabels.add_child(new St.Label({
+                            text: `Map ${game.number}`,
+                            style_class: 'map_index',
+                            y_align: Clutter.ActorAlign.CENTER,
+                        }));
+
+                        mapLabels.add_child(new St.Label({
+                            text: '—',
+                            style_class: 'map_dash',
+                            y_align: Clutter.ActorAlign.CENTER,
+                        }));
+
+                        mapLabels.add_child(new St.Label({
+                            text: mapName,
+                            style_class: 'map_name',
+                            y_align: Clutter.ActorAlign.CENTER,
+                        }));
+
+                        let team1Score = null;
+                        let team2Score = null;
+                        let team1Class = 'score_tie';
+                        let team2Class = 'score_tie';
+                        let statusText = '';
+                        let statusClass = 'map_status';
+                        let winnerName = null;
+
+                        if (game.status === 'current') {
+                            team1Score = match.team1_last_game_score ?? null;
+                            team2Score = match.team2_last_game_score ?? null;
+                            if (team1Score > team2Score) {
+                                team1Class = 'score_win';
+                                team2Class = 'score_lose';
+                            } else if (team2Score > team1Score) {
+                                team1Class = 'score_lose';
+                                team2Class = 'score_win';
+                            }
+                            statusText = 'Current';
+                            statusClass = 'map_status_live';
+                        } else if (game.status === 'finished') {
+                            const detailGame = Array.isArray(matchDetailJson?.games)
+                                ? matchDetailJson.games.find(g => g.number === game.number)
+                                : null;
+                            const winnerTeamId = String(detailGame?.winner_team_clan?.team_id || '');
+                            const team1IsWinner = winnerTeamId !== '' &&
+                                (winnerTeamId === String(match.team1) || winnerTeamId === detailTeam1Id);
+                            const team2IsWinner = winnerTeamId !== '' &&
+                                (winnerTeamId === String(match.team2) || winnerTeamId === detailTeam2Id);
+
+                            if (team1IsWinner) {
+                                winnerName = team1name;
+                            } else if (team2IsWinner) {
+                                winnerName = team2name;
+                            }
+
+                            const winnerScore = detailGame?.winner_clan_score;
+                            const loserScore = detailGame?.loser_clan_score;
+                            if (winnerScore != null && loserScore != null) {
+                                team1Score = team1IsWinner ? winnerScore : loserScore;
+                                team2Score = team1IsWinner ? loserScore : winnerScore;
+                                team1Class = team1IsWinner ? 'score_win' : 'score_lose';
+                                team2Class = team2IsWinner ? 'score_win' : 'score_lose';
+                            }
+
+                            if (!winnerName)
+                                statusText = 'Finished';
+                        } else if (game.status === 'upcoming') {
+                            statusText = 'Upcoming';
+                        }
+
+                        const mapRow = new St.BoxLayout({
+                            style_class: 'map_row',
+                            x_expand: true,
+                            y_align: Clutter.ActorAlign.CENTER,
+                        });
+
+                        const rightSlot = new St.BoxLayout({
+                            style_class: 'map_right_slot',
+                            x_expand: true,
+                            y_align: Clutter.ActorAlign.CENTER,
+                        });
+                        rightSlot.add_child(new St.Widget({ x_expand: true }));
+
+                        if (winnerName) {
+                            rightSlot.add_child(new St.Label({
+                                text: 'Winner:',
+                                style_class: 'map_status',
+                                y_align: Clutter.ActorAlign.CENTER,
+                            }));
+                            rightSlot.add_child(new St.Label({
+                                text: winnerName,
+                                style_class: 'map_winner',
+                                y_align: Clutter.ActorAlign.CENTER,
+                            }));
+                        } else if (statusText) {
+                            rightSlot.add_child(new St.Label({
+                                text: statusText,
+                                style_class: statusClass,
+                                y_align: Clutter.ActorAlign.CENTER,
+                            }));
+                        }
+
+                        mapLabels.x_expand = true;
+
+                        mapRow.add_child(mapLabels);
+                        mapRow.add_child(new St.Widget({ x_expand: true }));
+
+                        if (team1Score != null && team2Score != null) {
+                            const scoreBox = new St.BoxLayout({
+                                style_class: 'map_score_box',
+                                y_align: Clutter.ActorAlign.CENTER,
+                            });
+
+                            if (t1LogoUri)
+                                scoreBox.add_child(new St.Widget({
+                                    style_class: 'map_team_logo',
+                                    style: `background-image: url("${t1LogoUri}");`,
+                                    y_align: Clutter.ActorAlign.CENTER,
+                                }));
+
+                            scoreBox.add_child(new St.Label({
+                                text: String(team1Score),
+                                style_class: `map_score ${team1Class}`,
+                                y_align: Clutter.ActorAlign.CENTER,
+                            }));
+                            scoreBox.add_child(new St.Label({
+                                text: '-',
+                                style_class: 'map_score_sep',
+                                y_align: Clutter.ActorAlign.CENTER,
+                            }));
+                            scoreBox.add_child(new St.Label({
+                                text: String(team2Score),
+                                style_class: `map_score ${team2Class}`,
+                                y_align: Clutter.ActorAlign.CENTER,
+                            }));
+
+                            if (t2LogoUri)
+                                scoreBox.add_child(new St.Widget({
+                                    style_class: 'map_team_logo',
+                                    style: `background-image: url("${t2LogoUri}");`,
+                                    y_align: Clutter.ActorAlign.CENTER,
+                                }));
+
+                            mapRow.add_child(scoreBox);
+                        }
+
+                        mapRow.add_child(new St.Widget({ x_expand: true }));
+                        mapRow.add_child(rightSlot);
+
+                        indicator.mapsContainer.add_child(mapRow);
                     });
                 } else {
                     const noMapsLabel = new St.Label({
