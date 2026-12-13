@@ -454,10 +454,38 @@ export function buildDetailsSection(indicator) {
     indicator.tournamentLogoLabelContainer.add_child(indicator.stageDetail);
     indicator.tournamentLogoLabelContainer.add_child(indicator.matchDateDetail);
 
+    indicator.streamsTitle = new St.Label({
+        text: 'Watch',
+        style_class: 'streams_title',
+        x_align: Clutter.ActorAlign.CENTER,
+    });
+
+    indicator.streamsContainer = new St.BoxLayout({
+        orientation: Clutter.Orientation.VERTICAL,
+        style_class: 'streams_list',
+    });
+
+    indicator.streamsScroll = new St.ScrollView({
+        style_class: 'streams_scroll',
+        x_align: Clutter.ActorAlign.CENTER,
+        hscrollbar_policy: St.PolicyType.NEVER,
+        vscrollbar_policy: St.PolicyType.AUTOMATIC,
+    });
+    indicator.streamsScroll.set_child(indicator.streamsContainer);
+
+    indicator.streamsEmptyLabel = new St.Label({
+        text: 'No streams found',
+        style_class: 'streams_empty',
+        x_align: Clutter.ActorAlign.CENTER,
+    });
+
     indicator.detailsPage.add_child(indicator.backButtonLabelContainer);
     indicator.detailsPage.add_child(divisor);
     indicator.detailsPage.add_child(indicator.tournamentLogoLabelContainer);
     indicator.detailsPage.add_child(indicator.teamsLogosDetailContainer);
     indicator.detailsPage.add_child(indicator.mainPlayersContainer);
     indicator.detailsPage.add_child(indicator.mapsContainer);
+    indicator.detailsPage.add_child(indicator.streamsTitle);
+    indicator.detailsPage.add_child(indicator.streamsScroll);
+    indicator.detailsPage.add_child(indicator.streamsEmptyLabel);
 }

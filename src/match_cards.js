@@ -1,9 +1,10 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
+import Gio from 'gi://Gio';
 
 import * as load_matches from './match_controller.js';
-import { parseMatchMaps, getCachedImageUri, getCountryFlagUri, formatRating } from './utils.js';
+import { parseMatchMaps, getCachedImageUri, getCountryFlagUri, getLanguageFlagUri, formatRating } from './utils.js';
 
 export function groupMatchesByTournament(matchesList) {
     if (!Array.isArray(matchesList)) return {};
@@ -570,6 +571,72 @@ export async function createMatchCard(indicator, match, matchesJson) {
                         x_align: Clutter.ActorAlign.CENTER,
                     });
                     indicator.mapsContainer.add_child(noMapsLabel);
+                }
+
+                indicator.streamsContainer.destroy_all_children();
+                const streams = (matchDetailJson?.streams || [])
+                    .filter(s => s.raw_url && !s.blocked)
+                    .sort((a, b) => {
+                        if (a.official !== b.official)
+                            return a.official ? -1 : 1;
+                        return (b.viewers_number || 0) - (a.viewers_number || 0);
+                    });
+
+                const showStreams = !isFinished && streams.length > 0;
+                const showStreamsEmpty = !isFinished && streams.length === 0;
+                indicator.streamsTitle.visible = !isFinished;
+                indicator.streamsScroll.visible = showStreams;
+                indicator.streamsEmptyLabel.visible = showStreamsEmpty;
+
+                for (const stream of streams) {
+                    const url = stream.raw_url;
+                    let platform = 'Stream';
+                    if (url.includes('twitch.tv'))
+                        platform = 'Twitch';
+                    else if (url.includes('youtube.com') || url.includes('youtu.be'))
+                        platform = 'YouTube';
+                    else if (url.includes('kick.com'))
+                        platform = 'Kick';
+
+                    const viewers = stream.viewers_number >= 1000
+                        ? `${(stream.viewers_number / 1000).toFixed(1)}k`
+                        : stream.viewers_number;
+                    const viewersText = viewers ? ` · ${viewers}` : '';
+
+                    const row = new St.BoxLayout({
+                        style_class: 'stream_row',
+                        y_align: Clutter.ActorAlign.CENTER,
+                    });
+
+                    const flagUri = getLanguageFlagUri(stream.language);
+                    if (flagUri)
+                        row.add_child(new St.Widget({
+                            style_class: 'stream_flag',
+                            style: `background-image: url("${flagUri}");`,
+                            y_align: Clutter.ActorAlign.CENTER,
+                        }));
+
+                    row.add_child(new St.Label({
+                        text: `${platform} · ${stream.name || 'Stream'}${viewersText}`,
+                        style_class: 'stream_label',
+                        y_align: Clutter.ActorAlign.CENTER,
+                    }));
+
+                    const streamButton = new St.Button({
+                        reactive: true,
+                        can_focus: true,
+                        style_class: 'stream_button',
+                        x_expand: true,
+                    });
+                    streamButton.set_child(row);
+                    streamButton.connect('clicked', () => {
+                        try {
+                            Gio.AppInfo.launch_default_for_uri(url, null);
+                        } catch (e) {
+                            console.error(`Failed to open stream: ${e.message}`);
+                        }
+                    });
+                    indicator.streamsContainer.add_child(streamButton);
                 }
 
                 if (match.start_date) {

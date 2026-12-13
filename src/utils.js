@@ -69,6 +69,27 @@ export function getCountryFlagUri(countryCode) {
     return null;
 }
 
+const LANGUAGE_TO_COUNTRY = {
+    en: 'gb',
+    sv: 'se',
+    cs: 'cz',
+    uk: 'ua',
+    da: 'dk',
+    ja: 'jp',
+    ko: 'kr',
+    zh: 'cn',
+    he: 'il',
+    el: 'gr',
+};
+
+export function getLanguageFlagUri(language) {
+    if (!language || typeof language !== 'string') {
+        return null;
+    }
+
+    return getCountryFlagUri(LANGUAGE_TO_COUNTRY[language.toLowerCase()] || language);
+}
+
 export function formatRating(bo3Rating) {
     if (!bo3Rating || typeof bo3Rating !== 'number') return '';
 
