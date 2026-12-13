@@ -281,7 +281,7 @@ export function buildDetailsSection(indicator) {
 
     indicator.team1ScoreDetail = new St.Label({
         text: '-',
-        style_class: `team_score_detail ${indicator.team1DetailClass}`,
+        style_class: 'team_score_detail',
         x_align: Clutter.ActorAlign.CENTER,
     });
 

@@ -3,8 +3,28 @@ import GLib from 'gi://GLib';
 import Soup from 'gi://Soup';
 import { getSession } from './api.js';
 
-const cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'cs2matchviewer']);
-GLib.mkdir_with_parents(cacheDir, 0o755);
+let cacheDir = null;
+
+function getCacheDir() {
+    if (!cacheDir) {
+        cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'cs2matchviewer']);
+        GLib.mkdir_with_parents(cacheDir, 0o755);
+    }
+    return cacheDir;
+}
+
+let flagsDir = null;
+
+function getFlagsDir() {
+    if (!flagsDir) {
+        flagsDir = Gio.File.new_for_uri(import.meta.url)
+            .get_parent()
+            .get_parent()
+            .get_child('assets')
+            .get_child('flags');
+    }
+    return flagsDir;
+}
 
 export function parseMatchMaps(match) {
     if (!match || !match.games || !Array.isArray(match.games)) {
@@ -19,7 +39,7 @@ export async function getCachedImageUri(remoteUrl) {
 
     try {
         const fileName = GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, remoteUrl, -1) + '.png';
-        const filePath = GLib.build_filenamev([cacheDir, fileName]);
+        const filePath = GLib.build_filenamev([getCacheDir(), fileName]);
         const file = Gio.File.new_for_path(filePath);
 
         if (file.query_exists(null)) {
@@ -44,24 +64,19 @@ export async function getCachedImageUri(remoteUrl) {
     }
 }
 
-const flagsDir = Gio.File.new_for_uri(import.meta.url)
-    .get_parent() 
-    .get_parent() 
-    .get_child('assets')
-    .get_child('flags');
-
 export function getCountryFlagUri(countryCode) {
     if (!countryCode || typeof countryCode !== 'string' || countryCode.length !== 2) {
         return null;
     }
 
-    const flagFile = flagsDir.get_child(`${countryCode.toLowerCase()}.png`);
+    const dir = getFlagsDir();
+    const flagFile = dir.get_child(`${countryCode.toLowerCase()}.png`);
 
     if (flagFile.query_exists(null)) {
         return flagFile.get_uri();
     }
 
-    const fallbackFlag = flagsDir.get_child('un.png');
+    const fallbackFlag = dir.get_child('un.png');
     if (fallbackFlag.query_exists(null)) {
         return fallbackFlag.get_uri();
     }

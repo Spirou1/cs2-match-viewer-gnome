@@ -72,29 +72,9 @@ export async function loadFinishedMatches(indicator, forceRefresh = false) {
 }
 
 export async function loadMatchDetails(indicator, slug) {
-    try {
-        const matchDetailsJson = await api.fetchMatchDetails(slug);
-
-        if (matchDetailsJson) {
-            return matchDetailsJson
-        }
-        return null;
-    } catch (e) {
-        console.error(`Error fetching match details: ${e.message}`);
-        return null;
-    }
+    return api.fetchMatchDetails(slug);
 }
 
 export async function loadTeamDetails(indicator, teamName) {
-    try {
-        const teamDetailsJson = await api.fetchTeamDetails(teamName);
-
-        if (teamDetailsJson) {
-            return teamDetailsJson;
-        }
-        return null;
-    } catch (e) {
-        console.error(`Error fetching team details: ${e.message}`);
-        return null;
-    }
+    return api.fetchTeamDetails(teamName);
 }

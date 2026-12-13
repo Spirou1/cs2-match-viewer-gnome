@@ -117,10 +117,6 @@
     font-weight: bold;
 }
 
-.tournament_name_detail {
-    font-size: 20px;
-}
-
 .cs_logo_icon {
     background-size: contain;
     background-repeat: no-repeat;
@@ -130,6 +126,9 @@
 
 .maps_container {
     margin-top: 10px;
+    margin-bottom: 5px;
+    font-size: 18px;
+    color: white;
 }
 
 .tournament_logo {
@@ -269,12 +268,6 @@
 
 .stream_button:active {
     background-color: rgba(217, 133, 24, 0.32);
-}
-
-.maps_container {
-    font-size: 18px;
-    color: white;
-    margin-bottom: 5px;
 }
 
 .map_name_detail {
