@@ -5,3 +5,5 @@ jsons/
 *.log
 *.compiled
 *.zip
+
+dev.sh
