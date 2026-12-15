@@ -4,7 +4,7 @@ import Pango from 'gi://Pango';
 import Gio from 'gi://Gio';
 
 import * as load_matches from './match_controller.js';
-import { parseMatchMaps, getCachedImageUri, getCountryFlagUri, getLanguageFlagUri, formatRating } from './utils.js';
+import { parseMatchMaps, getCachedImageUri, getCountryFlagUri, getLanguageFlagUri, formatRating, createVerticalBox } from './utils.js';
 
 export function groupMatchesByTournament(matchesList) {
     if (!Array.isArray(matchesList)) return {};
@@ -266,8 +266,7 @@ export async function createMatchCard(indicator, match, matchesJson) {
         y_align: Clutter.ActorAlign.CENTER,
     }));
 
-    const formatStack = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    const formatStack = createVerticalBox({
         y_align: Clutter.ActorAlign.CENTER,
     });
     formatStack.add_child(formatLabel);

@@ -1,6 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import { createVerticalBox } from './utils.js';
 
 export function buildPanelIndicator(indicator) {
     const container = new St.BoxLayout({});
@@ -24,8 +25,7 @@ export function buildMenuBase(indicator) {
         reactive: false,
         activate: false,
     });
-    indicator.menuBoxLayout = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.menuBoxLayout = createVerticalBox({
         style: 'spacing: 5px; padding: 10px;',
     });
     indicator.mainMenuContainer.add_child(indicator.menuBoxLayout);
@@ -47,8 +47,7 @@ export function buildHeader(indicator) {
         y_align: Clutter.ActorAlign.CENTER
     });
 
-    const titleBox = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    const titleBox = createVerticalBox({
         y_align: Clutter.ActorAlign.CENTER,
         x_expand: true,
     });
@@ -207,8 +206,7 @@ export function buildDetailsSection(indicator) {
         style: 'background-color: rgba(255, 255, 255, 0.15); height: 1px; margin: 10px 0;'
     });
 
-    indicator.tournamentLogoLabelContainer = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.tournamentLogoLabelContainer = createVerticalBox({
         x_expand: true,
         style_class: 'tournament_logo_label',
         x_align: Clutter.ActorAlign.CENTER,
@@ -240,8 +238,7 @@ export function buildDetailsSection(indicator) {
         x_expand: true,
     });
 
-    indicator.team1ContainerDetail = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.team1ContainerDetail = createVerticalBox({
         x_expand: true,
         x_align: Clutter.ActorAlign.CENTER,
     });
@@ -285,8 +282,7 @@ export function buildDetailsSection(indicator) {
         x_align: Clutter.ActorAlign.CENTER,
     });
 
-    indicator.team2ContainerDetail = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.team2ContainerDetail = createVerticalBox({
         x_expand: true,
         x_align: Clutter.ActorAlign.CENTER,
     });
@@ -331,8 +327,7 @@ export function buildDetailsSection(indicator) {
         x_align: Clutter.ActorAlign.CENTER,
     });
 
-    indicator.mainPlayersContainer = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.mainPlayersContainer = createVerticalBox({
         style_class: 'main_players_container',
     });
 
@@ -347,14 +342,12 @@ export function buildDetailsSection(indicator) {
         x_expand: true,
     });
 
-    indicator.team1PlayersContainer = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.team1PlayersContainer = createVerticalBox({
         x_expand: true,
         x_align: Clutter.ActorAlign.START,
     });
 
-    indicator.team2PlayersContainer = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.team2PlayersContainer = createVerticalBox({
         x_expand: true,
         x_align: Clutter.ActorAlign.END,
     });
@@ -414,8 +407,7 @@ export function buildDetailsSection(indicator) {
         style_class: 'ratings_subtitle',
     });
 
-    indicator.mapsContainer = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.mapsContainer = createVerticalBox({
         x_expand: true,
         style_class: 'maps_container',
     });
@@ -460,8 +452,7 @@ export function buildDetailsSection(indicator) {
         x_align: Clutter.ActorAlign.CENTER,
     });
 
-    indicator.streamsContainer = new St.BoxLayout({
-        orientation: Clutter.Orientation.VERTICAL,
+    indicator.streamsContainer = createVerticalBox({
         style_class: 'streams_list',
     });
 

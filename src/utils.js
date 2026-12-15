@@ -1,7 +1,19 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup';
+import St from 'gi://St';
+import Clutter from 'gi://Clutter';
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import { getSession } from './api.js';
+
+const SHELL_MAJOR_VERSION = parseInt(Config.PACKAGE_VERSION.split('.')[0], 10);
+
+export function createVerticalBox(params = {}) {
+    if (SHELL_MAJOR_VERSION >= 48) {
+        return new St.BoxLayout({ ...params, orientation: Clutter.Orientation.VERTICAL });
+    }
+    return new St.BoxLayout({ ...params, vertical: true });
+}
 
 let cacheDir = null;
 

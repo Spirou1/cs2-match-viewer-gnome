@@ -18,7 +18,6 @@
 
 import GObject from 'gi://GObject';
 import St from 'gi://St';
-import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -26,6 +25,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { destroySession } from './src/api.js';
+import { createVerticalBox } from './src/utils.js';
 import * as load_matches from './src/match_controller.js';
 import * as build_menu from './src/build_menu.js';
 
@@ -39,9 +39,8 @@ const Indicator = GObject.registerClass(
             build_menu.buildPanelIndicator(this);
             build_menu.buildMenuBase(this);
 
-            this.mainPage = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
-            this.detailsPage = new St.BoxLayout({
-                orientation: Clutter.Orientation.VERTICAL,
+            this.mainPage = createVerticalBox({});
+            this.detailsPage = createVerticalBox({
                 visible: false,
                 style: 'padding: 10px;',
             });
@@ -57,10 +56,10 @@ const Indicator = GObject.registerClass(
                 vscrollbar_policy: St.PolicyType.AUTOMATIC,
             });
 
-            const scrollContent = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
+            const scrollContent = createVerticalBox({});
 
-            this.liveCardsContainer = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
-            this.finishedCardsContainer = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, visible: false });
+            this.liveCardsContainer = createVerticalBox({});
+            this.finishedCardsContainer = createVerticalBox({ visible: false });
 
             scrollContent.add_child(this.liveCardsContainer);
             scrollContent.add_child(this.finishedCardsContainer);
