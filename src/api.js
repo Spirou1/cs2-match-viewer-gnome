@@ -118,3 +118,30 @@ export async function fetchTeamDetails(teamName = null) {
         return null;
     }
 }
+
+export async function fetchLiveGameState(matchId, gameNumber) {
+    if (!matchId || !gameNumber) return null;
+
+    const url = `https://api.bo3.gg/api/v1/live/matches/${matchId}/game_state?game_number=${gameNumber}&discipline_id=1`;
+    const message = Soup.Message.new('GET', url);
+    const session = getSession();
+
+    try {
+        const bytes = await session.send_and_read_async(
+            message,
+            GLib.PRIORITY_DEFAULT,
+            null
+        );
+
+        if (message.get_status() !== Soup.Status.OK) return null;
+
+        const decoder = new TextDecoder('utf-8');
+        const responseText = decoder.decode(bytes.toArray());
+        const json = JSON.parse(responseText);
+
+        return json;
+    } catch (error) {
+        console.error(`Error fetching live game state ${error.message}`);
+        return null;
+    }
+}

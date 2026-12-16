@@ -29,6 +29,40 @@ export function isTierEnabled(settings, tierRaw) {
     return settings.get_boolean('show-tier-d');
 }
 
+export function extractLiveScore(liveState, match, matchesJson) {
+    if (!liveState) return null;
+
+    const teamOne = liveState.team_one;
+    const teamTwo = liveState.team_two;
+
+    if (teamOne && teamTwo && teamOne.score != null && teamTwo.score != null) {
+        const teamOneIsTeam1 = String(teamOne.id) === String(match.team1_id);
+        return {
+            team1: teamOneIsTeam1 ? teamOne.score : teamTwo.score,
+            team2: teamOneIsTeam1 ? teamTwo.score : teamOne.score,
+        };
+    }
+
+    const rounds = liveState.rounds_results;
+    if (Array.isArray(rounds)) {
+        const team1Name = matchesJson?.included?.teams?.[match.team1]?.name;
+        const team2Name = matchesJson?.included?.teams?.[match.team2]?.name;
+        let team1 = 0;
+        let team2 = 0;
+
+        for (const round of rounds) {
+            if (round.winning_team_clan_name === team1Name)
+                team1++;
+            else if (round.winning_team_clan_name === team2Name)
+                team2++;
+        }
+
+        return { team1, team2 };
+    }
+
+    return null;
+}
+
 export async function renderMatchesGrouped(indicator, container, matchesList, matchesJson) {
     container.destroy_all_children();
 
@@ -125,8 +159,10 @@ export async function createMatchCard(indicator, match, matchesJson) {
 
     const isFinished = match.status === 'finished' || match.status === 'defwin' || match.status === 'done';
 
-    const team1RoundScore = match.team1_last_game_score ?? '-';
-    const team2RoundScore = match.team2_last_game_score ?? '-';
+    const liveScore = !isFinished ? extractLiveScore(match.liveState, match, matchesJson) : null;
+
+    const team1RoundScore = liveScore ? liveScore.team1 : (match.team1_last_game_score ?? '-');
+    const team2RoundScore = liveScore ? liveScore.team2 : (match.team2_last_game_score ?? '-');
     const team1MapScore = match.team1_score ?? 0;
     const team2MapScore = match.team2_score ?? 0;
 
@@ -440,8 +476,8 @@ export async function createMatchCard(indicator, match, matchesJson) {
                         let winnerName = null;
 
                         if (game.status === 'current') {
-                            team1Score = match.team1_last_game_score ?? null;
-                            team2Score = match.team2_last_game_score ?? null;
+                            team1Score = liveScore ? liveScore.team1 : (match.team1_last_game_score ?? null);
+                            team2Score = liveScore ? liveScore.team2 : (match.team2_last_game_score ?? null);
                             if (team1Score > team2Score) {
                                 team1Class = 'score_win';
                                 team2Class = 'score_lose';

@@ -13,6 +13,24 @@ export async function loadMatches(indicator) {
         if (matchesJson && matchesJson.data && matchesJson.data.length > 0) {
             indicator.textStatus.text = 'Live Matches';
 
+            if (!indicator._liveCoverage) {
+                indicator._liveCoverage = {};
+            }
+
+            await Promise.all(matchesJson.data.map(async (match) => {
+                const currentGame = Array.isArray(match.games)
+                    ? match.games.find(game => game.status === 'current')
+                    : null;
+
+                if (!currentGame || indicator._liveCoverage[match.id] === false) {
+                    match.liveState = null;
+                    return;
+                }
+
+                match.liveState = await api.fetchLiveGameState(match.id, currentGame.number);
+                indicator._liveCoverage[match.id] = !!match.liveState;
+            }));
+
             await load_menu.renderMatchesGrouped(indicator, indicator.liveCardsContainer, matchesJson.data, matchesJson);
         } else {
 
