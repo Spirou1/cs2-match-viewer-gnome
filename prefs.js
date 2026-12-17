@@ -51,7 +51,9 @@ export default class CS2MatchViewerPreferences extends ExtensionPreferences {
 
         const infoRow = new Adw.ActionRow({
             title: _('Information'),
-            subtitle: _('This project is developed using the bo3.gg API. This API may not always return the most accurate and up to date information; because of that, some matches might not have live round coverage and some team lineups may also be incorrect.\n\nThis project is still in development so please, feel free to give some advice or feedback if you want!'),
+            subtitle: _('This project is developed using the bo3.gg API. This API may not always return the most accurate and up to date information; ' +
+                'because of that, some matches might not have live round coverage and some team lineups may also be incorrect.\n\n' +
+                'This project is still in development so please, feel free to give some advice or feedback if you want!'),
             subtitle_lines: 0,
         });
         aboutGroup.add(infoRow);
