@@ -63,6 +63,14 @@ export function extractLiveScore(liveState, match, matchesJson) {
     return null;
 }
 
+function createDotSeparator(styleClass) {
+    return new St.Icon({
+        icon_name: 'media-record-symbolic',
+        style_class: styleClass,
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+}
+
 export async function renderMatchesGrouped(indicator, container, matchesList, matchesJson) {
     container.destroy_all_children();
 
@@ -206,7 +214,6 @@ export async function createMatchCard(indicator, match, matchesJson) {
 
     const boType = match.bo_type ? `BO${match.bo_type}` : 'BO1';
     const tierRaw = (matchesJson.included?.tournaments?.[match.tournament]?.tier || match.tier || 'C').toUpperCase();
-    const formatText = `${boType} • Tier ${tierRaw}`;
 
     const matchButton = new St.Button({
         reactive: true,
@@ -263,10 +270,7 @@ export async function createMatchCard(indicator, match, matchesJson) {
         y_align: Clutter.ActorAlign.CENTER,
     });
 
-    const scoreDivisor = new St.Label({
-        text: '  X  ',
-        y_align: Clutter.ActorAlign.CENTER,
-    });
+    const scoreDivisor = createDotSeparator('score_separator');
 
     const teamsContainer = new St.BoxLayout({
         style: 'width: 400px;',
@@ -281,26 +285,37 @@ export async function createMatchCard(indicator, match, matchesJson) {
     teamsContainer.add_child(team2Icon);
     teamsContainer.add_child(team2Label);
 
-    const formatLabel = new St.Label({
-        text: formatText,
-        style_class: 'format_text',
+    const formatLabel = new St.BoxLayout({
         y_align: Clutter.ActorAlign.CENTER,
     });
 
+    formatLabel.add_child(new St.Label({
+        text: boType,
+        style_class: 'format_text',
+        y_align: Clutter.ActorAlign.CENTER,
+    }));
+
+    formatLabel.add_child(createDotSeparator('format_separator'));
+
+    formatLabel.add_child(new St.Label({
+        text: `Tier ${tierRaw}`,
+        style_class: 'format_text',
+        y_align: Clutter.ActorAlign.CENTER,
+    }));
+
     const starsCount = Number(match.stars) || 0;
     const starsRow = new St.BoxLayout({
+        style_class: 'match_stars_row',
+        x_align: Clutter.ActorAlign.CENTER,
         y_align: Clutter.ActorAlign.CENTER,
     });
-    starsRow.add_child(new St.Label({
-        text: '★'.repeat(starsCount),
-        style_class: 'match_stars',
-        y_align: Clutter.ActorAlign.CENTER,
-    }));
-    starsRow.add_child(new St.Label({
-        text: '☆'.repeat(Math.max(0, 5 - starsCount)),
-        style_class: 'match_stars_empty',
-        y_align: Clutter.ActorAlign.CENTER,
-    }));
+    for (let i = 0; i < 5; i++) {
+        starsRow.add_child(new St.Icon({
+            icon_name: i < starsCount ? 'starred-symbolic' : 'non-starred-symbolic',
+            style_class: i < starsCount ? 'match_stars' : 'match_stars_empty',
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+    }
 
     const formatStack = createVerticalBox({
         y_align: Clutter.ActorAlign.CENTER,
@@ -455,8 +470,8 @@ export async function createMatchCard(indicator, match, matchesJson) {
                             y_align: Clutter.ActorAlign.CENTER,
                         }));
 
-                        mapLabels.add_child(new St.Label({
-                            text: '—',
+                        mapLabels.add_child(new St.Icon({
+                            icon_name: 'go-next-symbolic',
                             style_class: 'map_dash',
                             y_align: Clutter.ActorAlign.CENTER,
                         }));
@@ -573,11 +588,7 @@ export async function createMatchCard(indicator, match, matchesJson) {
                                 style_class: `map_score ${team1Class}`,
                                 y_align: Clutter.ActorAlign.CENTER,
                             }));
-                            scoreBox.add_child(new St.Label({
-                                text: '-',
-                                style_class: 'map_score_sep',
-                                y_align: Clutter.ActorAlign.CENTER,
-                            }));
+                            scoreBox.add_child(createDotSeparator('map_score_sep'));
                             scoreBox.add_child(new St.Label({
                                 text: String(team2Score),
                                 style_class: `map_score ${team2Class}`,
@@ -636,7 +647,6 @@ export async function createMatchCard(indicator, match, matchesJson) {
                     const viewers = stream.viewers_number >= 1000
                         ? `${(stream.viewers_number / 1000).toFixed(1)}k`
                         : stream.viewers_number;
-                    const viewersText = viewers ? ` · ${viewers}` : '';
 
                     const row = new St.BoxLayout({
                         style_class: 'stream_row',
@@ -652,10 +662,25 @@ export async function createMatchCard(indicator, match, matchesJson) {
                         }));
 
                     row.add_child(new St.Label({
-                        text: `${platform} · ${stream.name || 'Stream'}${viewersText}`,
+                        text: platform,
                         style_class: 'stream_label',
                         y_align: Clutter.ActorAlign.CENTER,
                     }));
+                    row.add_child(createDotSeparator('stream_separator'));
+                    row.add_child(new St.Label({
+                        text: stream.name || 'Stream',
+                        style_class: 'stream_label',
+                        y_align: Clutter.ActorAlign.CENTER,
+                    }));
+
+                    if (viewers) {
+                        row.add_child(createDotSeparator('stream_separator'));
+                        row.add_child(new St.Label({
+                            text: String(viewers),
+                            style_class: 'stream_label',
+                            y_align: Clutter.ActorAlign.CENTER,
+                        }));
+                    }
 
                     const streamButton = new St.Button({
                         reactive: true,

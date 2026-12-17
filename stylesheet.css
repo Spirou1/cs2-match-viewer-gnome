@@ -28,11 +28,23 @@
     color: #aaa;
 }
 
+.format_separator {
+    icon-size: 4px;
+    color: #aaa;
+    margin: 0 6px;
+}
+
 .score {
     font-size: 15px;
     font-weight: bold;
     color: #4caf50;
     padding: 2px 6px;
+}
+
+.score_separator {
+    icon-size: 6px;
+    color: #888;
+    margin: 0 8px;
 }
 
 .format_title {
@@ -204,13 +216,17 @@
     margin-top: 3px;
 }
 
+.match_stars_row {
+    spacing: 1px;
+}
+
 .match_stars {
-    font-size: 13px;
+    icon-size: 11px;
     color: #d98518;
 }
 
 .match_stars_empty {
-    font-size: 13px;
+    icon-size: 11px;
     color: rgba(255, 255, 255, 0.18);
 }
 
@@ -254,6 +270,11 @@
 .stream_label {
     font-size: 13px;
     color: #e0e0e0;
+}
+
+.stream_separator {
+    icon-size: 4px;
+    color: #888;
 }
 
 .stream_button {
@@ -302,7 +323,7 @@
 }
 
 .map_dash {
-    font-size: 14px;
+    icon-size: 12px;
     color: #555;
 }
 
@@ -333,7 +354,7 @@
 }
 
 .map_score_sep {
-    font-size: 14px;
+    icon-size: 5px;
     color: #666;
 }
 
