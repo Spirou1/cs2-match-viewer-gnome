@@ -24,17 +24,18 @@ import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { destroySession } from './src/api.js';
+import { createSession } from './src/api.js';
 import { createVerticalBox } from './src/utils.js';
 import * as load_matches from './src/match_controller.js';
 import * as build_menu from './src/build_menu.js';
 
 const Indicator = GObject.registerClass(
     class Indicator extends PanelMenu.Button {
-        _init(extensionInstance, settings) {
+        _init(extensionInstance, settings, session) {
             super._init(0.0, _('CS2 Live Matches Viewer'));
             this._extension = extensionInstance;
             this._settings = settings;
+            this._session = session;
 
             build_menu.buildPanelIndicator(this);
             build_menu.buildMenuBase(this);
@@ -161,12 +162,16 @@ const Indicator = GObject.registerClass(
 export default class CS2MatchViewerExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._indicator = new Indicator(this, this._settings);
+        this._session = createSession();
+        this._indicator = new Indicator(this, this._settings, this._session);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
     }
 
     disable() {
-        destroySession();
+        if (this._session) {
+            this._session.abort();
+            this._session = null;
+        }
         this._indicator?.destroy();
         this._indicator = null;
         this._settings = null;

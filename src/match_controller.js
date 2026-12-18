@@ -6,7 +6,7 @@ import * as load_menu from './match_cards.js';
 
 export async function loadMatches(indicator) {
     try {
-        const matchesJson = await api.fetchMatches();
+        const matchesJson = await api.fetchMatches(indicator._session);
 
         indicator.liveCardsContainer.destroy_all_children();
 
@@ -27,7 +27,7 @@ export async function loadMatches(indicator) {
                     return;
                 }
 
-                match.liveState = await api.fetchLiveGameState(match.id, currentGame.number);
+                match.liveState = await api.fetchLiveGameState(indicator._session, match.id, currentGame.number);
                 indicator._liveCoverage[match.id] = !!match.liveState;
             }));
 
@@ -58,7 +58,7 @@ export async function loadFinishedMatches(indicator, forceRefresh = false) {
     }
 
     try {
-        let finishedMatchesJson = await api.fetchFinishedMatches();
+        let finishedMatchesJson = await api.fetchFinishedMatches(indicator._session);
         let fullList = (finishedMatchesJson && finishedMatchesJson.data)
             ? (Array.isArray(finishedMatchesJson.data)
                 ? finishedMatchesJson.data
@@ -73,7 +73,7 @@ export async function loadFinishedMatches(indicator, forceRefresh = false) {
             const yDay = String(yesterday.getDate()).padStart(2, '0');
             const yesterdayStr = `${yYear}-${yMonth}-${yDay}`;
 
-            finishedMatchesJson = await api.fetchFinishedMatches(yesterdayStr);
+            finishedMatchesJson = await api.fetchFinishedMatches(indicator._session, yesterdayStr);
             if (finishedMatchesJson && finishedMatchesJson.data) {
                 fullList = Array.isArray(finishedMatchesJson.data)
                     ? finishedMatchesJson.data
@@ -90,9 +90,9 @@ export async function loadFinishedMatches(indicator, forceRefresh = false) {
 }
 
 export async function loadMatchDetails(indicator, slug) {
-    return api.fetchMatchDetails(slug);
+    return api.fetchMatchDetails(indicator._session, slug);
 }
 
 export async function loadTeamDetails(indicator, teamName) {
-    return api.fetchTeamDetails(teamName);
+    return api.fetchTeamDetails(indicator._session, teamName);
 }

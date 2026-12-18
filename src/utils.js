@@ -4,7 +4,6 @@ import Soup from 'gi://Soup';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
-import { getSession } from './api.js';
 
 const SHELL_MAJOR_VERSION = parseInt(Config.PACKAGE_VERSION.split('.')[0], 10);
 
@@ -46,7 +45,7 @@ export function parseMatchMaps(match) {
     return [...match.games].sort((a, b) => a.number - b.number);
 }
 
-export async function getCachedImageUri(remoteUrl) {
+export async function getCachedImageUri(session, remoteUrl) {
     if (!remoteUrl) return null;
 
     try {
@@ -59,7 +58,6 @@ export async function getCachedImageUri(remoteUrl) {
         }
 
         const message = Soup.Message.new('GET', remoteUrl);
-        const session = getSession();
         const bytes = await session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, null);
 
         file.replace_contents(

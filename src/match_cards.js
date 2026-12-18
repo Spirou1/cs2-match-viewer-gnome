@@ -97,7 +97,7 @@ export async function renderMatchesGrouped(indicator, container, matchesList, ma
         const tournamentName = tournament?.name || 'Unknown Tournament';
         const tournamentLogo = tournament?.image_versions?.['50x50'] || tournament?.image_url || null;
 
-        const logoUri = tournamentLogo ? await getCachedImageUri(tournamentLogo) : null;
+        const logoUri = tournamentLogo ? await getCachedImageUri(indicator._session, tournamentLogo) : null;
 
         const headerBox = new St.BoxLayout({
             style: 'padding: 8px 5px 4px 5px; margin-top: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);',
@@ -160,9 +160,9 @@ export async function createMatchCard(indicator, match, matchesJson) {
     const tournamentLogoSmall = matchesJson.included?.tournaments?.[match.tournament]?.image_versions?.['50x50'] || null;
 
     const [team1LocalUri, team2LocalUri, smallTournamentLogoLocalUri] = await Promise.all([
-        getCachedImageUri(team1Logo),
-        getCachedImageUri(team2Logo),
-        getCachedImageUri(tournamentLogoSmall),
+        getCachedImageUri(indicator._session, team1Logo),
+        getCachedImageUri(indicator._session, team2Logo),
+        getCachedImageUri(indicator._session, tournamentLogoSmall),
     ]);
 
     const isFinished = match.status === 'finished' || match.status === 'defwin' || match.status === 'done';
@@ -438,9 +438,9 @@ export async function createMatchCard(indicator, match, matchesJson) {
             }
 
             Promise.all([
-                getCachedImageUri(tournamentLogo),
-                getCachedImageUri(team1LogoDetail),
-                getCachedImageUri(team2LogoDetail),
+                getCachedImageUri(indicator._session, tournamentLogo),
+                getCachedImageUri(indicator._session, team1LogoDetail),
+                getCachedImageUri(indicator._session, team2LogoDetail),
             ]).then(([tLogoUri, t1LogoUri, t2LogoUri]) => {
                 indicator.mapsContainer.destroy_all_children();
 
